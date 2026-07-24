@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>لعبة الثعبان السريعة</title>
+    <style>
+        body { background-color: black; color: white; text-align: center; font-family: Arial, sans-serif; }
+        canvas { background-color: #333; border: 5px solid red; display: block; margin: 20px auto; }
+        h2 { color: lime; }
+    </style>
+</head>
+<body>
+    <h1>🎮 اضغط على الأسهم لتبدأ اللعب 🎮</h1>
+    <h2>النقاط: <span id="scoreText">0</span></h2>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        let box = 20; 
+        let score = 0;
+        
+        // الثعبان لونه أخضر ساطع (Lime)
+        let snake = [{x: 200, y: 200}];
+        // الأكل لونه أحمر فاقع (Red) في مكان مضمون ومكشوف
+        let food = { x: 100, y: 100 }; 
+        let d = null;
+
+        document.addEventListener("keydown", direction);
+        function direction(e) {
+            if(e.keyCode == 37 && d != "RIGHT") d = "LEFT";
+            else if(e.keyCode == 38 && d != "DOWN") d = "UP";
+            else if(e.keyCode == 39 && d != "LEFT") d = "RIGHT";
+            else if(e.keyCode == 40 && d != "UP") d = "DOWN";
+        }
+
+        function draw() {
+            // تنظيف الشاشة بلون رمادي غامق
+            ctx.fillStyle = "#333";
+            ctx.fillRect(0, 0, 400, 400);
+            
+            // رسم الثعبان الأخضر
+            for(let i = 0; i < snake.length; i++) {
+                ctx.fillStyle = (i == 0) ? "lime" : "white";
+                ctx.fillRect(snake[i].x, snake[i].y, box, box);
+            }
+            
+            // رسم الأكل الأحمر الفاقع
+            ctx.fillStyle = "red"; 
+            ctx.fillRect(food.x, food.y, box, box);
+            
+            let snakeX = snake[0].x; 
+            let snakeY = snake[0].y;
+            
+            if(d == "LEFT") snakeX -= box; 
+            if(d == "UP") snakeY -= box;
+            if(d == "RIGHT") snakeX += box; 
+            if(d == "DOWN") snakeY += box;
+            
+            if(snakeX == food.x && snakeY == food.y) {
+                score += 10; 
+                document.getElementById("scoreText").innerText = score;
+                food = { 
+                    x: Math.floor(Math.random() * 18 + 1) * box, 
+                    // تأكيد أن الأكل يظهر دائماً في المساحة المرئية
+                    y: Math.floor(Math.random() * 18 + 1) * box 
+                };
+            } else { 
+                if (d) snake.pop(); // لا يتحرك الثعبان ولا ينقص حتى تضغط اتجاه
+            }
+            
+            let newHead = { x: snakeX, y: snakeY };
+            
+            if(d) { // يبدأ التحقق من الخسارة فقط بعد بدء الحركة
+                if(snakeX < 0 || snakeX >= 400 || snakeY < 0 || snakeY >= 400 || collision(newHead, snake)) {
+                    clearInterval(game); 
+                    alert("خسرت! مجموع نقاطك: " + score); 
+                    location.reload();
+                }
+                snake.unshift(newHead);
+            }
+        }
+
+        function collision(head, array) {
+            for(let i = 1; i < array.length; i++) { 
+                if(head.x == array[i].x && head.y == array[i].y) return true; 
+            }
+            return false;
+        }
+
+        let game = setInterval(draw, 100);
+    </script>
+</body>
+</html>
